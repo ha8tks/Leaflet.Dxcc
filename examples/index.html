@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+   <title>DXCC entities on map</title>
+   <meta charset="utf-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <script type="text/javascript" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+   <script src="https://ha8tks.github.io/Leaflet.Dxcc/src/L.Dxcc.js"></script>
+  <style>
+    body {
+      padding: 0;
+      margin: 0;
+    }
+    html, body, #map {
+      height: 100%;
+    }
+    .dxcc-box {
+      background: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.3);
+      font: 14px/1.6 Arial, sans-serif;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="map"></div>
+
+  <script>
+    var map = L.map('map').setView([30, 10], 2);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://osm.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19,
+      opacity: 0.45
+    }).addTo(map);
+
+    var dxcc = L.dxcc().addTo(map);
+
+    // the layer can be switched off and on
+    L.control.layers(null, { 'DXCC entities': dxcc }, { collapsed: false }).addTo(map);
+
+    // fill / prefixes on and off, and the entity under the mouse
+    var box = L.control({ position: 'bottomleft' });
+    box.onAdd = function () {
+      var d = L.DomUtil.create('div', 'dxcc-box');
+      d.innerHTML = '<label><input type="checkbox" id="fill" checked> Fill</label> &nbsp; ' +
+        '<label><input type="checkbox" id="pfx" checked> Main prefixes</label><br><span id="here">&nbsp;</span>';
+      L.DomEvent.disableClickPropagation(d);
+      return d;
+    };
+    box.addTo(map);
+    document.getElementById('fill').onchange = function () { dxcc.setFill(this.checked); };
+    document.getElementById('pfx').onchange = function () { dxcc.setPrefixes(this.checked); };
+    map.on('mousemove', function (ev) {
+      var i = dxcc.entityAt(ev.latlng), e = i >= 0 ? dxcc.getEntities()[i] : null;
+      document.getElementById('here').textContent = e ? e.name + ' (' + e.code + ') ' + e.prefix : ' ';
+      dxcc.setHighlight(i);
+    });
+  </script>
+</body>
+
+</html>
